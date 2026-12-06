@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLAR SYSTEM KING — Solar Destroyer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/victory.css" />
+</head>
+<body>
+  <canvas id="victory-canvas"></canvas>
+
+  <main class="victory-stage">
+    <div class="crown-wrap" aria-hidden="true">
+      <div class="crown-aura"></div>
+      <svg class="crown-svg" viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="crownGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff4b8" />
+            <stop offset="45%" stop-color="#f5c542" />
+            <stop offset="100%" stop-color="#c97b14" />
+          </linearGradient>
+          <filter id="crownGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <path
+          d="M20 96 L10 38 L52 64 L90 18 L128 64 L170 38 L160 96 Z"
+          fill="url(#crownGold)"
+          stroke="#fff6cc"
+          stroke-width="3"
+          stroke-linejoin="round"
+          filter="url(#crownGlow)"
+        />
+        <rect x="20" y="98" width="140" height="16" rx="5" fill="url(#crownGold)" stroke="#fff6cc" stroke-width="2.5" />
+        <circle cx="10" cy="34" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2" />
+        <circle cx="90" cy="14" r="9" fill="#fb7185" stroke="#fff" stroke-width="2" />
+        <circle cx="170" cy="34" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2" />
+        <circle cx="90" cy="78" r="6" fill="#38bdf8" />
+        <circle cx="54" cy="82" r="5" fill="#fbbf24" />
+        <circle cx="126" cy="82" r="5" fill="#fbbf24" />
+      </svg>
+    </div>
+
+    <div class="victory-eyebrow">SUPERNOVA COMPLETE • ALL 8 CTF FRAGMENTS VERIFIED</div>
+    <h1 class="victory-title">YOU ARE THE SOLAR SYSTEM KING</h1>
+    <p class="victory-subtitle">
+      Every world shattered, every cipher broken, and the Sun itself reduced to stellar dust.
+    </p>
+
+    <div class="victory-stats" id="victory-stats">
+      <div class="stat-box">
+        <span class="stat-label">PLANETS DESTROYED</span>
+        <strong class="stat-val" id="stat-planets">8 / 8</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">CTF FLAGS SOLVED</span>
+        <strong class="stat-val" id="stat-flags">8 / 8</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">STAR STATUS</span>
+        <strong class="stat-val">SUPERNOVA</strong>
+      </div>
+    </div>
+
+    <button id="play-again-btn" class="play-again-btn" type="button">
+      Play Again
+    </button>
+  </main>
+
+  <script type="module" src="/src/victory.js"></script>
+</body>
+</html>

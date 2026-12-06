@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLAR DESTROYER — Space &amp; Cybersecurity CTF</title>
+  <!-- CTF:MERCURY:START -->
+  <!-- [MERCURY DEEP-SPACE PROBE LOG] Intercepted unencrypted flag: ISFCR{m3rcury_c0mm3nt_s0urc3_l34k} -->
+  <!-- CTF:MERCURY:END -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <canvas id="solar-canvas"></canvas>
+
+  <!-- Subtle Targeting Crosshair (shown during gameplay) -->
+  <div id="reticle" class="reticle hidden" aria-hidden="true">
+    <div class="reticle-ring"></div>
+    <div class="reticle-dot"></div>
+  </div>
+
+  <!-- Hidden DOM Element for Jupiter CTF (ROT13) -->
+  <div id="jupiter-storm-cipher" data-cipher="rot13" hidden aria-hidden="true"><!-- CTF:JUPITER:START -->VFSPE{whc1g3e_te34g_e0g13_fg0ez}<!-- CTF:JUPITER:END --></div>
+
+  <!-- =========================================================
+       LOADING SCREEN (Textures + Shaders)
+  ========================================================== -->
+  <section id="loading-screen" class="overlay-screen active">
+    <div class="loading-panel glass-panel">
+      <div class="brand-badge">DEEP SPACE TACTICAL INTERFACE</div>
+      <h1 class="loading-title">SOLAR DESTROYER</h1>
+      <p class="loading-subtitle" id="loading-status">Initializing planetary ephemeris &amp; 2K surface maps...</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="loading-bar"></div>
+      </div>
+      <div class="loading-meta">
+        <span id="loading-percent">0%</span>
+        <span id="loading-asset">Preparing WebGL pipeline</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       START SCREEN (Over live 3D starfield / solar system)
+  ========================================================== -->
+  <section id="start-screen" class="overlay-screen">
+    <div class="start-content">
+      <div class="mission-chip">ISFCR // SPACE &amp; CYBERSECURITY HACKATHON</div>
+      <h1 class="hero-title">SOLAR DESTROYER</h1>
+      <p class="hero-prompt">Ready to destroy planets and find flags?</p>
+      <p class="hero-sub">
+        Shatter all 8 worlds using tactical orbital weapons and gravitational meteor redirection.
+        Breach each planet's cyber-lock (`ISFCR{...}`) to recover its tool fragment and unlock the Solar Breaker.
+      </p>
+      <div class="start-actions">
+        <button id="start-btn" class="btn-primary-glow" type="button">
+          <span class="btn-glow-ring"></span>
+          <span>START MISSION</span>
+        </button>
+        <button id="reset-save-start-btn" class="btn-ghost hidden" type="button">
+          Reset Saved Progress
+        </button>
+      </div>
+      <div class="controls-strip">
+        <span><kbd>Click Planet</kbd> Focus &amp; Lock</span>
+        <span><kbd>Drag</kbd> Orbit Camera</span>
+        <span><kbd>Scroll</kbd> Zoom</span>
+        <span><kbd>1</kbd>-<kbd>4</kbd> Select Weapon</span>
+        <span><kbd>Hold / Click Space</kbd> Fire</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TACTICAL HUD (In-Game)
+  ========================================================== -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Bar: Mission Status + Target Health + Quick Actions -->
+    <header class="hud-top">
+      <div class="hud-brand glass-panel">
+        <div class="hud-brand-title">SOLAR DESTROYER</div>
+        <div class="hud-brand-sub">
+          FRAGMENTS: <strong id="fragment-count">0</strong>/8
+          <span class="sep">|</span>
+          ORBIT SPEED:
+          <button id="orbit-speed-btn" class="mini-pill" type="button" title="Toggle orbital time speed">1x</button>
+        </div>
+      </div>
+
+      <!-- Target Telemetry & Health Bar -->
+      <div id="target-panel" class="target-panel glass-panel">
+        <div class="target-header">
+          <div>
+            <span class="target-label">TARGET LOCK</span>
+            <h2 id="target-name">MERCURY</h2>
+          </div>
+          <div class="target-badges">
+            <span id="target-status-badge" class="status-badge">ACTIVE</span>
+            <span id="target-regen-badge" class="regen-badge hidden">REGENERATING</span>
+          </div>
+        </div>
+        <div class="hp-bar-wrap">
+          <div id="target-hp-fill" class="hp-bar-fill"></div>
+          <div class="hp-bar-text">
+            <span id="target-hp-val">600</span> / <span id="target-hp-max">600</span> HP
+          </div>
+        </div>
+        <div class="target-meta-row">
+          <span id="target-info">Click a planet to lock camera &amp; weapons.</span>
+          <button id="target-ctf-btn" class="mini-action hidden" type="button">Submit Flag</button>
+        </div>
+      </div>
+
+      <!-- Right Controls: Audio + Camera Overview + Reset -->
+      <div class="hud-controls glass-panel">
+        <button id="overview-btn" class="icon-btn" type="button" title="Solar System Overview (Esc)">
+          Overview
+        </button>
+        <button id="audio-btn" class="icon-btn" type="button" title="Toggle Ambient &amp; SFX Audio">
+          Audio: ON
+        </button>
+        <button id="reset-btn" class="icon-btn danger" type="button" title="Reset Campaign Progress">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Quick-Select Planet List -->
+    <aside class="planet-rail glass-panel" aria-label="Celestial Bodies">
+      <div class="rail-title">CELESTIAL TARGETS</div>
+      <div id="planet-list" class="planet-list"></div>
+      <div class="rail-divider"></div>
+      <button id="sun-target-btn" class="planet-item sun-item locked" type="button">
+        <span class="planet-dot sun-dot"></span>
+        <span class="planet-item-name">THE SUN</span>
+        <span class="planet-item-state" id="sun-lock-label">LOCKED</span>
+      </button>
+    </aside>
+
+    <!-- Right Inventory Panel: 8 Tool Fragments -->
+    <aside class="inventory-panel glass-panel" aria-label="Tool Fragments">
+      <div class="rail-title">TOOL FRAGMENTS (8)</div>
+      <div id="fragment-grid" class="fragment-grid"></div>
+      <div id="endgame-banner" class="endgame-banner hidden">
+        <div class="endgame-ready-text">ALL 8 FRAGMENTS RECOVERED</div>
+        <button id="equip-breaker-btn" class="btn-solar-breaker" type="button">
+          EQUIP SOLAR BREAKER
+        </button>
+      </div>
+    </aside>
+
+    <!-- Toast / Event Feed -->
+    <div id="hud-toast" class="hud-toast hidden" role="status"></div>
+
+    <!-- Bottom Weapons Toolbar -->
+    <footer class="weapons-dock glass-panel" aria-label="Weapons Toolbar">
+      <button class="weapon-btn active" data-weapon="nuke" type="button">
+        <div class="weapon-key">1</div>
+        <div class="weapon-body">
+          <div class="weapon-name">THERMONUCLEAR WARHEAD</div>
+          <div class="weapon-desc">High blast damage • Long cooldown</div>
+          <div class="weapon-meter-row">
+            <span class="weapon-ammo" id="ammo-nuke">2/2</span>
+            <div class="weapon-cd-track"><div class="weapon-cd-fill" id="cd-nuke"></div></div>
+          </div>
+        </div>
+      </button>
+
+      <button class="weapon-btn" data-weapon="laser" type="button">
+        <div class="weapon-key">2</div>
+        <div class="weapon-body">
+          <div class="weapon-name">PARTICLE LASER BEAM</div>
+          <div class="weapon-desc">Continuous DPS • Hold aim on planet</div>
+          <div class="weapon-meter-row">
+            <span class="weapon-ammo" id="ammo-laser">100%</span>
+            <div class="weapon-cd-track"><div class="weapon-cd-fill" id="cd-laser"></div></div>
+          </div>
+        </div>
+      </button>
+
+      <button class="weapon-btn" data-weapon="missiles" type="button">
+        <div class="weapon-key">3</div>
+        <div class="weapon-body">
+          <div class="weapon-name">HOMING MISSILE SALVO</div>
+          <div class="weapon-desc">6 tracking warheads • Smoke trails</div>
+          <div class="weapon-meter-row">
+            <span class="weapon-ammo" id="ammo-missiles">3/3</span>
+            <div class="weapon-cd-track"><div class="weapon-cd-fill" id="cd-missiles"></div></div>
+          </div>
+        </div>
+      </button>
+
+      <button class="weapon-btn" data-weapon="gravity" type="button">
+        <div class="weapon-key">4</div>
+        <div class="weapon-body">
+          <div class="weapon-name">GRAVITY INFLUENCE DEVICE</div>
+          <div class="weapon-desc">Slingshots meteors into target • Huge DMG</div>
+          <div class="weapon-meter-row">
+            <span class="weapon-ammo" id="ammo-gravity">READY</span>
+            <div class="weapon-cd-track"><div class="weapon-cd-fill" id="cd-gravity"></div></div>
+          </div>
+        </div>
+      </button>
+
+      <button id="fire-action-btn" class="fire-cta" type="button" title="Fire selected weapon at locked target (or click in space)">
+        FIRE
+      </button>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       CTF FLAG SUBMISSION MODAL
+  ========================================================== -->
+  <div id="ctf-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ctf-modal-title">
+    <div class="modal-card glass-panel">
+      <button id="ctf-close-btn" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      <div class="modal-eyebrow" id="ctf-planet-tag">PLANET DESTROYED</div>
+      <h2 id="ctf-modal-title">Tool Fragment Encrypted</h2>
+      <p class="modal-lead">
+        Planet destroyed. Its tool fragment is locked behind a challenge. Submit the flag.
+      </p>
+
+      <form id="ctf-form" class="ctf-form" autocomplete="off">
+        <label for="ctf-input" class="ctf-label">ENTER FLAG (FORMAT: <code>ISFCR{...}</code>)</label>
+        <div class="ctf-input-row">
+          <input
+            id="ctf-input"
+            type="text"
+            placeholder="ISFCR{...}"
+            spellcheck="false"
+            required
+          />
+          <button type="submit" class="btn-verify">VERIFY</button>
+        </div>
+      </form>
+
+      <div id="ctf-feedback" class="ctf-feedback hidden"></div>
+
+      <div class="ctf-hint-area">
+        <button id="ctf-hint-btn" class="btn-hint" type="button">Show Cryptic Hint</button>
+        <p id="ctf-hint-text" class="ctf-hint-text hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supernova Whiteout Flash -->
+  <div id="supernova-flash" class="supernova-flash"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

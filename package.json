@@ -1,0 +1,25 @@
+{
+  "name": "solar-destroyer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D Solar System destruction & cybersecurity CTF browser game built with Three.js and Vite.",
+  "scripts": {
+    "sync-flags": "node scripts/sync-flags.mjs",
+    "predev": "node scripts/sync-flags.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/sync-flags.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "rollup": "npm:@rollup/wasm-node@4.35.0",
+    "vite": "^6.1.0"
+  },
+  "overrides": {
+    "rollup": "$rollup"
+  }
+}
